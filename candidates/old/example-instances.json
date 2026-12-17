@@ -1,0 +1,146 @@
+{
+  "format": 4,
+  "name": "example: instances and classes",
+  "notes": [
+    "This only shows how the tool works. It is not a proposal.",
+    "",
+    "The rule checker works as Mycelium's: element by element, it runs the general",
+    "rules and the rules in the element's scope, with Self = the element.",
+    "",
+    "General rules (linked to general_rules) run for every element: the structure",
+    "rules, \"vocabulary\" (what is_instance and is_subclass mean), \"scope of",
+    "classes\", \"every node has a class\", \"instances\" and \"no loops\".",
+    "",
+    "\"scope of classes\" says which rules are in the scope of a class: those",
+    "attached to it and to every class above it. \"a class has a description\" is",
+    "attached to file, so it checks file and its subclass pdf-file (Self = each of",
+    "them): pdf-file has no description. Instances get no rules from their classes",
+    "yet (FF: later). Select pdf-file and open the scope tab.",
+    "",
+    "\"every node has a class\" warns about the nodes that are no instance of",
+    "anything, such as is_instance and has_rule. What are they instances of?",
+    "",
+    "pdf-file has no is_instance link of its own: it is a class because it is a",
+    "subclass of file, which is a class. \"vocabulary\" derives this (instance_of",
+    "passes down along is_subclass), and the rules ask instance_of."
+  ],
+  "scopeNodes": {
+    "inScopeOf": "01a22e8a-2e71-75ea-a6d6-1d44cdc2f0a9",
+    "readFor": "01a22e8a-2e71-75eb-a034-1a229b775069",
+    "generalRules": "01a23358-9d9e-7675-874c-0b92e1f5a2c6"
+  },
+  "nodes": [
+    ["01a23355-3d82-76bc-93bc-cef27a91a1f1", "is_instance"],
+    ["01a23355-3d84-76d6-9214-e0d2058582db", "is_subclass"],
+    ["01a23355-3d88-772b-a5dd-a08f991dec6d", "class"],
+    ["01a23355-3d8c-73d2-8a8f-94d8975950f2", "file"],
+    ["01a23355-3d8f-7026-837c-03ae047d2650", "pdf-file"],
+    ["01a23355-3d91-7362-b603-3d1484084e03", "Soliton paper"],
+    ["01a23391-01c4-7e7a-9ae6-e9759c6252ea", "description"],
+    ["01a23391-01c6-73d3-89b8-264e52a6c2d2", "any file stored in Mycelium"],
+    ["01a22e8a-2e71-75ea-a6d6-1d44cdc2f0a9", "in_scope_of"],
+    ["01a22e8a-2e71-75eb-a034-1a229b775069", "read_for"],
+    ["01a23358-9d9e-7675-874c-0b92e1f5a2c6", "general_rules"],
+    ["01a23355-3d86-7bdc-9a87-e2805afd508b", "has_rule"]
+  ],
+  "links": [
+    ["01a23355-3d97-722d-9bea-6e215e253585", "01a23355-3d88-772b-a5dd-a08f991dec6d", "01a23355-3d82-76bc-93bc-cef27a91a1f1", "01a23355-3d88-772b-a5dd-a08f991dec6d"],
+    ["01a23355-3d99-72d7-91bb-1051164aae89", "01a23355-3d8c-73d2-8a8f-94d8975950f2", "01a23355-3d82-76bc-93bc-cef27a91a1f1", "01a23355-3d88-772b-a5dd-a08f991dec6d"],
+    ["01a23355-3d9d-7ad3-a982-caed2bbdabde", "01a23355-3d8f-7026-837c-03ae047d2650", "01a23355-3d84-76d6-9214-e0d2058582db", "01a23355-3d8c-73d2-8a8f-94d8975950f2"],
+    ["01a23355-3d9f-7259-8644-23b22f647cdd", "01a23355-3d91-7362-b603-3d1484084e03", "01a23355-3d82-76bc-93bc-cef27a91a1f1", "01a23355-3d8f-7026-837c-03ae047d2650"],
+    ["01a23355-3daa-723a-9d44-e58b290eada1", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db7-7b9a-a447-de296171441e"],
+    ["01a23355-3dac-7f7e-b1c1-bbfaaa4c5c27", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db9-7e59-966b-b78303e1bfc8"],
+    ["01a2336e-c7e1-7f5a-98da-1ec977c9a8ba", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db3-7ee3-b8a7-d499888f7caa"],
+    ["01a2338c-b580-7c7c-92b6-1ac791e8b760", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db5-7dbd-a182-be53d04a87a2"],
+    ["01a23391-01cd-7ad7-afc6-6f66f171a5e5", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23391-01c8-730d-809d-48cbd717d79c"],
+    ["01a23391-01cf-709b-8a94-c75aca3ac9a3", "01a23355-3d8c-73d2-8a8f-94d8975950f2", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23391-01cb-78a3-8e36-da8493334a56"],
+    ["01a23391-01d1-7d93-8987-cdddcae69e6a", "01a23355-3d8c-73d2-8a8f-94d8975950f2", "01a23391-01c4-7e7a-9ae6-e9759c6252ea", "01a23391-01c6-73d3-89b8-264e52a6c2d2"],
+    ["01a2338c-b56f-7e27-8c01-775901af0746", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3dae-7aa1-90f2-583776cdf683"],
+    ["01a2338c-b571-7f75-8a45-e771bbc15960", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db1-7d63-bff8-9160a79aab38"]
+  ],
+  "rules": [
+    {
+      "id": "01a23355-3dae-7aa1-90f2-583776cdf683",
+      "name": "descriptor exists",
+      "text": [
+        "forbid  Self: _ D _  and  not node(D)  and  not link(D)  and  not rule(D)",
+        "        \"{Self} has the descriptor '{D}', which does not exist\""
+      ]
+    },
+    {
+      "id": "01a23355-3db1-7d63-bff8-9160a79aab38",
+      "name": "element 1 and element 2 exist",
+      "text": [
+        "forbid  Self: X _ _  and  not node(X)  and  not link(X)  and  not rule(X)",
+        "        \"element 1 of {Self} is '{X}', which does not exist\"",
+        "",
+        "forbid  Self: _ _ Y  and  not node(Y)  and  not link(Y)  and  not rule(Y)",
+        "        \"element 2 of {Self} is '{Y}', which does not exist\""
+      ]
+    },
+    {
+      "id": "01a23355-3db3-7ee3-b8a7-d499888f7caa",
+      "name": "vocabulary",
+      "text": [
+        "-- the chain of superclasses",
+        "derive  A below C          if  A chain(is_subclass) C",
+        "derive  A below_or_same C  if  A chain_or_self(is_subclass) C",
+        "",
+        "-- an instance of a class is an instance of every class above it",
+        "derive  X instance_of C    if  X is_instance D  and  D below_or_same C",
+        "",
+        "-- a subclass is an instance of what its parent class is an instance of:",
+        "-- pdf-file is a class because file is (FF, 8 and 10 December)",
+        "derive  X instance_of M    if  X below D  and  D is_instance E  and  E below_or_same M"
+      ]
+    },
+    {
+      "id": "01a23391-01c8-730d-809d-48cbd717d79c",
+      "name": "scope of classes",
+      "text": [
+        "-- A rule attached to a class is in the scope of that class and of every",
+        "-- class below it: a subclass has the rules of its parent (and so of all",
+        "-- classes above), plus its own. The checker runs them with Self = the class",
+        "-- being checked. Instances get nothing from here; that comes later.",
+        "derive  R in_scope_of Self  if  Self has_rule R",
+        "derive  R in_scope_of Self  if  Self is_subclass P  and  R in_scope_of P"
+      ]
+    },
+    {
+      "id": "01a23355-3db5-7dbd-a182-be53d04a87a2",
+      "name": "every node has a class",
+      "text": [
+        "warn    node(Self)  and  not Self instance_of _",
+        "        \"{Self} has no class\""
+      ]
+    },
+    {
+      "id": "01a23355-3db7-7b9a-a447-de296171441e",
+      "name": "instances",
+      "text": [
+        "forbid  Self is_instance C  and  not C instance_of class",
+        "        \"{Self} is an instance of {C}, but {C} is not a class\"",
+        "",
+        "forbid  Self is_instance _  and  N = count(L where L: Self is_instance _)  and  N > 1",
+        "        \"{Self} has {N} classes; one is allowed\""
+      ]
+    },
+    {
+      "id": "01a23355-3db9-7e59-966b-b78303e1bfc8",
+      "name": "no loops",
+      "text": [
+        "forbid  Self below Self",
+        "        \"{Self} is below itself: the is_subclass links form a loop\""
+      ]
+    },
+    {
+      "id": "01a23391-01cb-78a3-8e36-da8493334a56",
+      "name": "a class has a description",
+      "text": [
+        "warn    not Self description _",
+        "        \"{Self} has no description\""
+      ]
+    }
+  ],
+  "layout": {}
+}

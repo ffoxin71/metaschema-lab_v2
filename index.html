@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metaschema Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="top">
+  <h1>Metaschema Lab</h1>
+  <input id="cand-name" spellcheck="false" title="The name of this candidate">
+  <span id="counts"></span>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <span id="file-name"></span>
+  <button id="btn-undo" title="Undo the last change to nodes or links (Ctrl+Z)">Undo</button>
+  <button id="btn-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <select id="new-from" title="Start a new candidate">
+    <option value="">New…</option>
+    <option value="empty">Empty: no nodes, no links, no rules</option>
+    <option value="blank">Blank: no nodes, no links, two structure rules</option>
+    <option value="example">Example: the floor, with documents</option>
+  </select>
+  <button id="btn-open">Open…</button>
+  <button id="btn-save" title="Save to the opened file (Ctrl+S)">Save</button>
+  <button id="btn-save-as">Save as…</button>
+  <input type="file" id="file-input" accept=".json,application/json" hidden>
+</header>
+
+<main>
+
+  <!-- left: the two tables -->
+  <section class="col" id="col-data">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>nodes</h2><span class="shape">(id, string)</span>
+        <span class="count" id="count-nodes"></span>
+        <input class="filter" id="filter-nodes" placeholder="filter" spellcheck="false">
+      </div>
+      <div class="scroll">
+        <table class="grid" id="nodes-table">
+          <thead><tr><th class="c-id">id</th><th>string</th><th class="c-btn"></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr>
+            <td class="c-id"><span class="id new" title="The lab gives a new row a fixed id">new</span></td>
+            <td><input data-new="string" placeholder="new node: type its string, press Enter" spellcheck="false"></td>
+            <td><button class="add" title="Add this node">+</button></td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>links</h2><span class="shape">(id, element1, descriptor, element2)</span>
+        <span class="count" id="count-links"></span>
+        <input class="filter" id="filter-links" placeholder="filter" spellcheck="false">
+      </div>
+      <div class="scroll">
+        <table class="grid" id="links-table">
+          <thead><tr><th class="c-id">id</th><th>element1</th><th>descriptor</th><th>element2</th><th class="c-btn"></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr>
+            <td class="c-id"><span class="id new" title="The lab gives a new row a fixed id">new</span></td>
+            <td><input data-new="element1" list="ids" placeholder="id or string" spellcheck="false"></td>
+            <td><input data-new="descriptor" list="ids" placeholder="id or string" spellcheck="false"></td>
+            <td><input data-new="element2" list="ids" placeholder="Enter adds" spellcheck="false"></td>
+            <td><button class="add" title="Add this link">+</button></td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- middle: the drawing and the selection -->
+  <section class="col" id="col-graph">
+    <div class="panel grow">
+      <div class="panel-head">
+        <h2>graph</h2>
+        <span class="spacer"></span>
+        <label class="check" title="Draw a dashed line from every link to its descriptor">
+          <input type="checkbox" id="g-desc"> descriptor lines</label>
+        <details class="pop" id="g-filter">
+          <summary>links shown</summary>
+          <div class="pop-body" id="g-filter-list"></div>
+        </details>
+        <button id="g-relayout" title="Release everything and lay it out again">Re-layout</button>
+        <button id="g-fit" title="Show everything">Fit</button>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9"
+                    orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 z"/></marker>
+            <marker id="arrow-hot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9"
+                    orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 z"/></marker>
+          </defs>
+          <g id="viewport"><g id="g-edges"></g><g id="g-bodies"></g></g>
+        </svg>
+        <p id="graph-hint" class="hint">Nothing to draw yet. Add a node in the table on the left.</p>
+        <p class="legend">box: node · dot: link, from element1 to element2 (arrow), labelled with its descriptor ·
+          dashed tag: a rule that a link names · drag to pin, double click to release</p>
+      </div>
+    </div>
+    <div class="panel" id="panel-selection">
+      <div class="panel-head"><h2>selection</h2></div>
+      <div class="scroll" id="selection"></div>
+    </div>
+  </section>
+
+  <!-- right: rules, query, notes -->
+  <section class="col" id="col-rules">
+    <div class="panel grow">
+      <div class="panel-head tabs">
+        <button data-tab="rules" class="active">rules</button>
+        <button data-tab="query">query</button>
+        <button data-tab="scope">scope</button>
+        <button data-tab="language">Hypha</button>
+        <button data-tab="notes">notes</button>
+        <span class="spacer"></span>
+        <span id="rules-summary"></span>
+      </div>
+
+      <div class="scroll tab-pane" id="tab-rules">
+        <p class="hint">Rules are written in Hypha (see the Hypha tab). A rule can
+          derive facts and report errors and warnings. Rules run again while you type, as Mycelium's rule checker:
+          element by element, the general rules (linked to <code>general_rules</code>) and the rules in the
+          element's scope (see the scope tab), with <code>Self</code> = that element. Rules cannot be switched off.
+          The id at the left of a rule selects it.</p>
+        <div class="rules-bar">
+          <h3>rules</h3>
+          <span class="spacer"></span>
+          <button id="collapse-all">Collapse all</button>
+          <button id="expand-all">Expand all</button>
+        </div>
+        <div id="rule-list"></div>
+        <button id="add-rule">+ rule</button>
+      </div>
+
+      <div class="scroll tab-pane" id="tab-query" hidden>
+        <p class="hint">Conditions in Hypha, for example <code>X instance_of C</code>. Every way to
+          meet them is one row. Derivations from every rule can be used. The query is not
+          saved with the candidate.</p>
+        <textarea id="scratch-sql" spellcheck="false" wrap="off"></textarea>
+        <div id="scratch-result"></div>
+      </div>
+
+      <div class="scroll tab-pane" id="tab-scope" hidden>
+        <p class="hint">The rules in the scope of the selected element, as Mycelium's scope engine collects them.
+          It works with three nodes, by the ids the candidate file names in <code>scopeNodes</code>:
+          <code>in_scope_of</code> (<code>R in_scope_of X</code>: rule R concerns X), <code>read_for</code>
+          (<code>R read_for X</code>: while collecting for X, read rule R too) and <code>general_rules</code>
+          (a rule linked to it is a general rule, read first and run for every element). What scope means is said
+          by scope rules, which are ordinary rules. To change the ids: save the file, edit them, open it again.</p>
+        <div id="scope-result"></div>
+      </div>
+
+      <div class="scroll tab-pane" id="tab-language" hidden>
+        <div class="ref">
+        <p class="hint">Hypha, the language of rules and queries, in one page. Every building block, with an example.
+          A rule card can hold any number of statements.</p>
+
+        <h3>Statements</h3>
+        <table>
+          <tr><td><code>derive A below C if …</code></td><td>A <b>derivation</b>: the fact <code>A below C</code> holds
+            whenever the conditions hold. It is computed, never stored. Several <code>derive</code> with the same name
+            in the middle mean "or". Derivations from every rule can be used everywhere.</td></tr>
+          <tr><td><code>forbid … "message"</code></td><td>A <b>constraint</b>: every way to meet the conditions is
+            reported as an <b>error</b>. The message is optional.</td></tr>
+          <tr><td><code>warn … "message"</code></td><td>The same, reported as a <b>warning</b>.</td></tr>
+          <tr><td><code>-- text</code></td><td>A comment, up to the end of the line.</td></tr>
+        </table>
+
+        <h3>Conditions</h3>
+        <table>
+          <tr><td><code>X d Y</code></td><td>There is a link with descriptor <code>d</code> from <code>X</code>
+            (element 1) to <code>Y</code> (element 2): a stored link, or a fact derived for <code>d</code>.</td></tr>
+          <tr><td><code>L: X d Y</code></td><td>The same, and <code>L</code> is the link itself. Only stored
+            links have an id, so this does not work for a name that is derived; for such a name write
+            <code>L: X explicit(d) Y</code>.</td></tr>
+          <tr><td><code>X explicit(d) Y</code></td><td>Only the links someone wrote down with descriptor
+            <code>d</code>, not the facts derived for <code>d</code>. <code>d</code> must be a node.</td></tr>
+          <tr><td><code>X D Y</code></td><td>With a variable (or <code>_</code>) in the middle: any stored link;
+            <code>D</code> is its descriptor.</td></tr>
+          <tr><td><code>X chain(d) Y</code></td><td>One or more <code>d</code> steps lead from <code>X</code>
+            to <code>Y</code>.</td></tr>
+          <tr><td><code>X chain_or_self(d) Y</code></td><td>Zero or more steps: the same, or <code>X</code> and
+            <code>Y</code> are the same element.</td></tr>
+          <tr><td><code>node(X)</code>, <code>link(X)</code>, <code>rule(X)</code></td><td><code>X</code> is a
+            node / a link / a rule.</td></tr>
+          <tr><td><code>is_number(X)</code></td><td>The string of node <code>X</code> is a number.</td></tr>
+          <tr><td><code>is_date(X)</code></td><td>The string of node <code>X</code> is a date written YYYYMMDD that exists in the
+            calendar: month 1 to 12, a day the month has, 29 February only in a leap year.</td></tr>
+          <tr><td><code>A and B</code></td><td>Both conditions hold. Their order does not matter.</td></tr>
+          <tr><td><code>not …</code></td><td>The condition after it does not hold.
+            <code>not X instance _</code>: <code>X</code> has no <code>instance</code> link.</td></tr>
+          <tr><td><code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>,
+            <code>&gt;=</code></td><td>Comparisons. <code>N = …</code> with a variable that has no value yet gives
+            it the value on the right.</td></tr>
+        </table>
+
+        <h3>Values</h3>
+        <table>
+          <tr><td><code>count(L where …)</code></td><td>How many different <code>L</code> meet the conditions
+            after <code>where</code>. Variables that also occur outside the brackets keep their value inside.</td></tr>
+          <tr><td><code>as_number(X)</code></td><td>The string of node <code>X</code>, read as a number.</td></tr>
+          <tr><td><code>string(X)</code></td><td>The string of node <code>X</code>.</td></tr>
+          <tr><td><code>3</code>, <code>"text"</code></td><td>A number, a text.</td></tr>
+        </table>
+
+        <h3>Names</h3>
+        <table>
+          <tr><td><code>X</code>, <code>Class</code></td><td>A <b>variable</b>: starts with a capital letter.</td></tr>
+          <tr><td><code>_</code></td><td>Anything; never reported. Each <code>_</code> is a variable of its own.</td></tr>
+          <tr><td><code>file</code></td><td>The <b>node whose string is</b> <code>file</code>. In the middle of a
+            condition it is the descriptor. If no node has this string, it must be the name of a derivation.</td></tr>
+          <tr><td><code>Self</code></td><td>In a constraint, the element being checked: the rule checker runs a
+            rule once for each element it is in the scope of. In a derivation, an ordinary variable.</td></tr>
+          <tr><td><code>`attribute's class`</code></td><td>A node whose string has spaces, other characters, or
+            starts with a capital letter.</td></tr>
+          <tr><td><code>#n12</code></td><td>The element with this id, whatever its string.</td></tr>
+          <tr><td><code>{X}</code> in a message</td><td>The value of <code>X</code>, shown by its label: a node by
+            its string, a rule by its name, a link as "element1 descriptor element2", an id that stands for itself
+            by its last 8 characters (as in Mycelium).</td></tr>
+        </table>
+
+        <h3>What a rule may not do</h3>
+        <ul>
+          <li>Every variable in the conclusion of a <code>derive</code>, in a comparison, under <code>not</code>
+            or in <code>is_number</code> or <code>is_date</code> must get its value from a link, <code>node(…)</code>,
+            <code>link(…)</code>, <code>rule(…)</code> or <code>N = …</code>. A variable that occurs only under one <code>not</code>
+            means "any".</li>
+          <li>A derivation may use itself (recursion), but not under <code>not</code> or <code>count</code>.</li>
+          <li>Evaluation always finishes: derivations combine elements that exist and never create new ones.</li>
+          <li>Names refer to strings: renaming a node breaks the rules that use its old name, and they report it.
+            A name that two nodes share has to be written as <code>#id</code>.</li>
+        </ul>
+
+        <h3>Examples</h3>
+<pre>-- the chain of superclasses
+derive  A below C          if  A chain(subclass) C
+
+-- an instance of a subclass is an instance of every class above it
+derive  X instance_of C    if  X instance D  and  D chain_or_self(subclass) C
+
+forbid  C below C
+        "{C} is below itself"
+
+forbid  X instance _  and  N = count(L where L: X instance _)  and  N &gt; 1
+        "{X} has {N} classes; one is allowed"
+
+warn    node(X)  and  not X instance _
+        "{X} has no class"</pre>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-notes" hidden>
+        <textarea id="notes" placeholder="What this candidate tries, and what you found. Saved with the candidate."></textarea>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<datalist id="ids"></datalist>
+
+<script src="js/util.js"></script>
+<script src="js/ids.js"></script>
+<script src="js/model.js"></script>
+<script src="js/hypha.js"></script>
+<script src="js/run.js"></script>
+<script src="js/starter.js"></script>
+<script src="js/files.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/selection.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
