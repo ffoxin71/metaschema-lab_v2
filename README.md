@@ -12,7 +12,7 @@ rules(id, name, text)
 Since 1 December 2026 the lab follows Mycelium's decisions: every element has
 a fixed id, rules are elements (a link can name a rule), every rule runs, and
 the scope engine is Mycelium's. A candidate can be imported into Mycelium
-("Import from lab"). The tool attaches no meaning to the rows. What `is_instance` means, whether a
+("Import from lab"). The tool attaches no meaning to the rows. What `instance_of` means, whether a
 descriptor has to be a node, whether a class exists at all: none of that is
 built in. A metaschema is tried out by entering nodes and links and by writing
 **rules** that say what must hold.
@@ -406,3 +406,29 @@ node tools/embed-example.js
 
 The ids in `js/starter.js` are written there once, so that a new candidate has
 the same ids every time.
+
+### Testing a change by comparison
+
+A change of Hypha, the checker or the floor is tested by comparing results:
+before and after the change, one way of evaluating against another, and the
+lab against Mycelium. The lab and Mycelium must give exactly the same results.
+The tools for this (Node.js; nothing to install but for the page check):
+
+| tool | what it does |
+| --- | --- |
+| `node tools/cases.js write <folder>` | writes 38 test cases as candidate files: 23 on the document example (`d00.json` …: one mistake, or one allowed case, each) and 15 on the dog example (`g00.json` …) |
+| `node tools/cases.js reports` | prints what the checker reports for each case; run it before and after a change and compare the two outputs (`diff`) |
+| `node tools/grow.js <n> <out.json>` | a large example: the document example with n more papers (n = 1000: 10,142 elements), to measure speed |
+| `node tools/compare.js <candidate.json>…` | inside the lab: goal-directed against bottom-up (scope, read rounds, derived facts of every element; every report; nine queries) and check all against element by element; prints each difference |
+| `node tools/dump.js check\|scope\|scope-goal\|one <candidate.json>` | the lab's side of the comparison with Mycelium, which runs it (Mycelium's `tools/parity.sh`) |
+| `node tools/pagecheck.js <candidate.json>… [--shots <folder>]` | opens the page in a headless Chrome, opens each candidate, prints the status line, the reports shown and any error of the page; needs `puppeteer-core` and a Chrome (`CHROME=…`) |
+
+A full round, as on 17 December:
+
+```
+node test/run.js
+node tools/cases.js write /tmp/cases
+node tools/compare.js candidates/*.json /tmp/cases/*.json
+# in Mycelium's repository, after building the target mycelium_parity:
+tools/parity.sh <build dir> <this folder> <this folder>/candidates/*.json /tmp/cases/*.json
+```

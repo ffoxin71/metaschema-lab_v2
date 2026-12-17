@@ -1,0 +1,53 @@
+{
+  "format": 4,
+  "name": "blank",
+  "notes": [
+    "An almost empty candidate.",
+    "",
+    "The rule checker works as Mycelium's: element by element, it runs the general",
+    "rules and the rules in the element's scope, with Self = the element. It needs",
+    "the three scope nodes in_scope_of, read_for and general_rules, so they are here,",
+    "and the candidate file names their ids in \"scopeNodes\" (its configuration).",
+    "",
+    "The two structure rules are general rules (general_rules has_rule …): every",
+    "link must name things that exist, a node, a link or a rule. Delete them, or",
+    "their links, if a candidate should allow that."
+  ],
+  "scopeNodes": {
+    "inScopeOf": "01a22e8a-2e71-75ea-a6d6-1d44cdc2f0a9",
+    "readFor": "01a22e8a-2e71-75eb-a034-1a229b775069",
+    "generalRules": "01a23358-9d9e-7675-874c-0b92e1f5a2c6"
+  },
+  "nodes": [
+    ["01a22e8a-2e71-75ea-a6d6-1d44cdc2f0a9", "in_scope_of"],
+    ["01a22e8a-2e71-75eb-a034-1a229b775069", "read_for"],
+    ["01a23358-9d9e-7675-874c-0b92e1f5a2c6", "general_rules"],
+    ["01a23355-3d86-7bdc-9a87-e2805afd508b", "has_rule"]
+  ],
+  "links": [
+    ["01a2338c-b56f-7e27-8c01-775901af0746", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3dae-7aa1-90f2-583776cdf683"],
+    ["01a2338c-b571-7f75-8a45-e771bbc15960", "01a23358-9d9e-7675-874c-0b92e1f5a2c6", "01a23355-3d86-7bdc-9a87-e2805afd508b", "01a23355-3db1-7d63-bff8-9160a79aab38"]
+  ],
+  "rules": [
+    {
+      "id": "01a23355-3dae-7aa1-90f2-583776cdf683",
+      "name": "descriptor exists",
+      "text": [
+        "forbid  Self: _ D _  and  not node(D)  and  not link(D)  and  not rule(D)",
+        "        \"{Self} has the descriptor '{D}', which does not exist\""
+      ]
+    },
+    {
+      "id": "01a23355-3db1-7d63-bff8-9160a79aab38",
+      "name": "element 1 and element 2 exist",
+      "text": [
+        "forbid  Self: X _ _  and  not node(X)  and  not link(X)  and  not rule(X)",
+        "        \"element 1 of {Self} is '{X}', which does not exist\"",
+        "",
+        "forbid  Self: _ _ Y  and  not node(Y)  and  not link(Y)  and  not rule(Y)",
+        "        \"element 2 of {Self} is '{Y}', which does not exist\""
+      ]
+    }
+  ],
+  "layout": {}
+}
