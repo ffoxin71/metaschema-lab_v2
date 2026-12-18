@@ -129,13 +129,17 @@ floor, the general rule "scope" says what scope means:
 ```
 derive  R in_scope_of Self  if  Self has_rule R
 derive  R in_scope_of Self  if  Self subclass_of P  and  R in_scope_of P
+derive  R in_scope_of Self  if  Self D _  and  D has_rule R
+derive  R in_scope_of Self  if  _ D Self  and  D has_rule R
 derive  R in_scope_of Self  if  Self chain(instance_of) C  and  C has_instance_rule R
 derive  R in_scope_of Self  if  Self instance_of C  and  C has_attribute _
                                and  has_attribute has_rule R
 ```
 
 A rule attached to an element (`has_rule`) is in its scope and in the scope
-of its subclasses; a rule attached with `has_instance_rule` is in the scope of
+of its subclasses; a rule attached to a descriptor (`cites has_rule …`) is
+also in the scope of both ends of each of its links, and by convention holds
+only derives (18 December); a rule attached with `has_instance_rule` is in the scope of
 every instance at every level below; the rules of attributes reach every
 element whose classes have attributes.
 
