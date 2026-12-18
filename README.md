@@ -95,9 +95,11 @@ December; Mycelium's `docs/SPEC-hypha.md` 7.1). A rule's text, as the file
 holds it, names every node by `#id`; its card shows each such `#id` as the
 node's current string, and what you type is stored with each name that
 exactly one node has turned into its `#id`. So renaming a node breaks no
-rule, and the cards show the new name at once. A name that several nodes
-have stays a name, and the checker reports it with the ids to choose from; a
-string that several nodes share is shown as `#id`. Variables, keywords, the
+rule, and the cards show the new name at once. For a name that several
+nodes have, the card asks which one is meant, with a button for each (its
+short id and its first links); a click stores that node's `#id`. Until then
+the name stays a name, and the checker reports it with the ids to choose
+from. A string that several nodes share is shown as `#id`. Variables, keywords, the
 built-ins, texts in quotes and comments are never touched. Hypha still reads
 names, so an older file still runs; `node tools/ids-in-rules.js <file>…`
 stores its rules with ids as the card would.

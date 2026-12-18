@@ -1093,6 +1093,11 @@ function test(name, fn) {
     assert.strictEqual(logic.toNames(stored.text, nodes), typed);
     // a string two nodes share stays an id
     assert.strictEqual(logic.toNames("X #n4 Y", nodes), "X #n4 Y");
+    // asked which one is meant: the chosen node, if it has that name
+    const picked = logic.toIds("X title Y and Y title Z", nodes, { title: "n5" });
+    assert.strictEqual(picked.text, "X #n5 Y and Y #n5 Z");
+    assert.deepStrictEqual(picked.ambiguous, []);
+    assert.deepStrictEqual(logic.toIds("X title Y", nodes, { title: "n1" }).ambiguous, ["title"], "a choice of another node counts not");
     // a text that cannot be read stays as it is
     assert.strictEqual(logic.toIds("forbid X class \"open", nodes).text, "forbid X class \"open");
   });

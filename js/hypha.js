@@ -1706,10 +1706,12 @@
   }
 
   // For storing: each name that exactly one node has becomes that node's #id.
-  // A name that several nodes have stays, and is listed in `ambiguous` (Hypha
-  // reports it, with the ids to choose from); a name no node has stays (a
-  // relation the rules derive, or a mistake Hypha reports).
-  function toIds(text, nodes) {
+  // A name that several nodes have becomes the #id chosen for it, if
+  // `chosen` (name -> id) names one of them (the editor asked which one is
+  // meant); else it stays, and is listed in `ambiguous` (Hypha reports it,
+  // with the ids to choose from). A name no node has stays (a relation the
+  // rules derive, or a mistake Hypha reports).
+  function toIds(text, nodes, chosen) {
     const found = namesAndIds(text);
     if (!found) return { text: text, ambiguous: [] };
     const by = nodesByString(nodes);
@@ -1718,7 +1720,9 @@
     for (const f of found) {
       if (f.tok.t !== "name") continue;
       const hits = by.get(f.tok.v) || [];
+      const pick = chosen && Object.prototype.hasOwnProperty.call(chosen, f.tok.v) ? chosen[f.tok.v] : null;
       if (hits.length === 1) edits.push({ start: f.start, end: f.end, with: "#" + hits[0] });
+      else if (hits.length > 1 && hits.includes(pick)) edits.push({ start: f.start, end: f.end, with: "#" + pick });
       else if (hits.length > 1 && !ambiguous.includes(f.tok.v)) ambiguous.push(f.tok.v);
     }
     return { text: replaced(text, edits), ambiguous: ambiguous };
