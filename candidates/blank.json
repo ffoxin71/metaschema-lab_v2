@@ -4,8 +4,8 @@
   "notes": [
     "An almost empty candidate.",
     "",
-    "The rule checker works as Mycelium's: element by element, it runs the general",
-    "rules and the rules in the element's scope, with Self = the element. It needs",
+    "The rule checker works as Mycelium's (check all): every element gets the general",
+    "rules and the rules in its scope, with Self = the element. It needs",
     "the three scope nodes in_scope_of, read_for and general_rules, so they are here,",
     "and the candidate file names their ids in \"scopeNodes\" (its configuration).",
     "",
