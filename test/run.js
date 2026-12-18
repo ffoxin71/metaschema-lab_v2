@@ -1066,6 +1066,58 @@ function test(name, fn) {
       ["Lassie is an instance of collie, which is abstract"]);
   });
 
+  test("rules stored with ids, shown with names: what is translated and what stays", function () {
+    const nodes = [
+      { id: "n1", string: "instance_of" }, { id: "n2", string: "class" }, { id: "n3", string: "latin name" },
+      { id: "n4", string: "title" }, { id: "n5", string: "title" }, { id: "n6", string: "Lassie" },
+      { id: "n7", string: "node" }, { id: "n8", string: "a`b" },
+    ];
+    const typed = [
+      "-- instance_of in a comment stays",
+      "derive  X kind_of C  if  X chain(instance_of) C  and  node(X)",
+      "forbid  Self explicit(instance_of) C  and  not C instance_of class  and  `latin name` = \"class\"",
+      "        and  Self title Y  and  Y = `Lassie`  and  Self node #n8  and  Self #nothing _",
+      "        \"{Self} is no class\"",
+    ].join("\n");
+    const stored = logic.toIds(typed, nodes);
+    assert.strictEqual(stored.text, [
+      "-- instance_of in a comment stays",
+      "derive  X kind_of C  if  X chain(#n1) C  and  node(X)",
+      "forbid  Self explicit(#n1) C  and  not C #n1 #n2  and  #n3 = \"class\"",
+      "        and  Self title Y  and  Y = #n6  and  Self #n7 #n8  and  Self #nothing _",
+      "        \"{Self} is no class\"",
+    ].join("\n"));
+    assert.deepStrictEqual(stored.ambiguous, ["title"], "two nodes are called title: it stays a name");
+    // shown again: names, except the ids that cannot be a name (a backtick in
+    // the string, an id that names nothing)
+    assert.strictEqual(logic.toNames(stored.text, nodes), typed);
+    // a string two nodes share stays an id
+    assert.strictEqual(logic.toNames("X #n4 Y", nodes), "X #n4 Y");
+    // a text that cannot be read stays as it is
+    assert.strictEqual(logic.toIds("forbid X class \"open", nodes).text, "forbid X class \"open");
+  });
+
+  test("rules stored with ids give the same answers as with names, and renaming a node changes nothing", function () {
+    for (const file of ["2026-12-12_floor_with_example.json", "2026-12-12_floor_dogs.json"]) {
+      const c = M.parse(fs.readFileSync(path.join(root, "candidates", file), "utf8"));
+      const answers = (x) => db.evaluate(x, null).rules.map((r) => ({
+        errors: r.errors, elements: r.elements,
+        reports: r.reports.map((p) => p.severity + " " + JSON.stringify(p.values)).sort(),
+      }));
+      const stored = answers(c);
+      assert.ok(c.rules.every((r) => logic.toIds(r.text, c.nodes).text === r.text), file + ": every rule is stored with ids");
+      const named = M.parse(M.serialize(c));
+      for (const r of named.rules) r.text = logic.toNames(r.text, named.nodes);
+      assert.ok(named.rules.some((r) => /\binstance_of\b/.test(r.text)), file + ": shown with names");
+      assert.deepStrictEqual(answers(named), stored, file + ": with names as with ids");
+      const renamed = M.parse(M.serialize(c));
+      for (const n of renamed.nodes) if (/^(instance_of|subclass_of|has_attribute|class|object)$/.test(n.string)) n.string = n.string + " renamed";
+      assert.deepStrictEqual(answers(renamed), stored, file + ": the same after renaming nodes");
+      const scope = renamed.rules.find((r) => r.name === "scope");
+      assert.ok(logic.toNames(scope.text, renamed.nodes).includes("`instance_of renamed`"), file + ": shown with the new names");
+    }
+  });
+
   test("the proposal of 25 November passes all its rules", function () {
     const c = M.parse(fs.readFileSync(path.join(root, "candidates/old/proposal-2026-11-25.json"), "utf8"));
     const res = db.evaluate(c, "pdf-file offers A");

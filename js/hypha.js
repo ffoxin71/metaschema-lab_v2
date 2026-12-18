@@ -1654,5 +1654,94 @@
     };
   }
 
-  Lab.hypha = { evaluate, parseProgram, parseQuery, tokenize, nameRef };
+  // ---- rules stored with ids, shown with names (SPEC-hypha.md 7.1) -------------------
+  //
+  // A rule's text is stored with every node it names written as #id, and the
+  // editor shows each such #id as the node's string. Only names and ids are
+  // touched: variables, keywords, the built-ins (a name followed by "("),
+  // texts in quotes and comments stay as written. A text that cannot be read
+  // into tokens stays as it is (Hypha reports the mistake).
+
+  // The names and ids of a text, with where each starts and ends.
+  function namesAndIds(text) {
+    let tokens;
+    try {
+      tokens = tokenize(text);
+    } catch (e) {
+      return null;
+    }
+    const lineStart = [0];
+    for (let i = 0; i < text.length; i++) if (text[i] === "\n") lineStart.push(i + 1);
+    const out = [];
+    for (let k = 0; k < tokens.length; k++) {
+      const tok = tokens[k];
+      if (tok.t !== "name" && tok.t !== "id") continue;
+      const next = tokens[k + 1];
+      if (tok.t === "name" && tok.bare && next && next.t === "op" && next.v === "(") continue; // a built-in
+      const start = lineStart[tok.pos.line - 1] + tok.pos.col - 1;
+      const length = tok.t === "id" ? tok.v.length + 1 : tok.bare ? tok.v.length : tok.v.length + 2;
+      out.push({ tok: tok, start: start, end: start + length });
+    }
+    return out;
+  }
+
+  function replaced(text, edits) {
+    let out = "";
+    let at = 0;
+    for (const e of edits) {
+      out += text.slice(at, e.start) + e.with;
+      at = e.end;
+    }
+    return out + text.slice(at);
+  }
+
+  function nodesByString(nodes) {
+    const by = new Map();
+    for (const n of nodes) {
+      const list = by.get(n.string);
+      if (list) list.push(n.id);
+      else by.set(n.string, [n.id]);
+    }
+    return by;
+  }
+
+  // For storing: each name that exactly one node has becomes that node's #id.
+  // A name that several nodes have stays, and is listed in `ambiguous` (Hypha
+  // reports it, with the ids to choose from); a name no node has stays (a
+  // relation the rules derive, or a mistake Hypha reports).
+  function toIds(text, nodes) {
+    const found = namesAndIds(text);
+    if (!found) return { text: text, ambiguous: [] };
+    const by = nodesByString(nodes);
+    const edits = [];
+    const ambiguous = [];
+    for (const f of found) {
+      if (f.tok.t !== "name") continue;
+      const hits = by.get(f.tok.v) || [];
+      if (hits.length === 1) edits.push({ start: f.start, end: f.end, with: "#" + hits[0] });
+      else if (hits.length > 1 && !ambiguous.includes(f.tok.v)) ambiguous.push(f.tok.v);
+    }
+    return { text: replaced(text, edits), ambiguous: ambiguous };
+  }
+
+  // For showing: each #id of a node whose string no other node has becomes
+  // that string, written so that it reads back as the same name. Every other
+  // #id stays (a link, a rule, an id that names nothing, a string two nodes
+  // share, or one that cannot be written as a name).
+  function toNames(text, nodes) {
+    const found = namesAndIds(text);
+    if (!found) return text;
+    const by = nodesByString(nodes);
+    const byId = new Map(nodes.map((n) => [n.id, n.string]));
+    const edits = [];
+    for (const f of found) {
+      if (f.tok.t !== "id" || !byId.has(f.tok.v)) continue;
+      const name = byId.get(f.tok.v);
+      if (name === "" || /[`\n\r]/.test(name) || by.get(name).length !== 1) continue;
+      edits.push({ start: f.start, end: f.end, with: nameRef(name) });
+    }
+    return replaced(text, edits);
+  }
+
+  Lab.hypha = { evaluate, parseProgram, parseQuery, tokenize, nameRef, toIds, toNames };
 })((globalThis.Lab = globalThis.Lab || {}));

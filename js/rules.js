@@ -9,6 +9,12 @@
 //
 // Typing into a rule never redraws the editor (the cursor would jump). Only
 // the small result area under each rule is replaced when the rules have run.
+//
+// A rule is stored with ids and shown with names (SPEC-hypha.md 7.1): the
+// editor shows each #id of a node as its string (Lab.hypha.toNames), and what
+// is typed is stored with each node's name as its #id (Lab.hypha.toIds). After
+// the nodes changed (a rename, say), the editors that are not being typed in
+// show the rules again with the current names (refreshTexts).
 (function (Lab) {
   "use strict";
 
@@ -133,12 +139,32 @@
       "</div>" +
       '<div class="rule-body">' +
       '<textarea class="text" spellcheck="false" wrap="off" placeholder="' + esc(PLACEHOLDER) + '">\n' +
-      esc(rule.text) + "</textarea>" +
+      esc(shown(rule.text)) + "</textarea>" +
       '<div class="result"></div>' +
       '<div class="rule-actions"><button class="dup">Duplicate</button>' +
       '<button class="del">Delete</button></div>' +
       "</div></div>"
     );
+  }
+
+  function shown(text) {
+    return Lab.hypha.toNames(text, app.state.c.nodes);
+  }
+
+  // Show every rule with the current names of its nodes, except the one being
+  // typed in. Called after the nodes or links changed.
+  function refreshTexts() {
+    const c = app.state.c;
+    for (const t of listEl.querySelectorAll("textarea.text")) {
+      if (t === document.activeElement) continue;
+      const rule = c.rules[Number(t.closest(".rule").dataset.i)];
+      if (!rule) continue;
+      const v = shown(rule.text);
+      if (t.value !== v) {
+        t.value = v;
+        autosize(t, 3);
+      }
+    }
   }
 
   function showQuery() {
@@ -305,7 +331,7 @@
     const r = ruleOf(e.target);
     if (!r) return;
     if (e.target.classList.contains("text")) {
-      r.rule.text = e.target.value;
+      r.rule.text = Lab.hypha.toIds(e.target.value, app.state.c.nodes).text;
       autosize(e.target, 3);
       app.rulesEdited();
     } else if (e.target.classList.contains("name")) {
@@ -336,5 +362,5 @@
     }
   }
 
-  Lab.rules = { init, render, showResults, highlight, reportHtml, reveal, openTab };
+  Lab.rules = { init, render, refreshTexts, showResults, highlight, reportHtml, reveal, openTab };
 })((globalThis.Lab = globalThis.Lab || {}));

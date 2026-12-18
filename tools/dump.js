@@ -8,6 +8,7 @@
 //                rule is in its scope (bottom-up)
 //   scope-goal   the same, goal-directed
 //   one          for every element: check one element
+//   names        every rule shown with names, and stored again with ids
 // Elements, and the rules of each element, are written in the order of their
 // ids; a rule is named by its id (Mycelium reads rules in the order of their
 // ids, the lab keeps the file's order).
@@ -71,8 +72,18 @@ if (what === "check") {
       for (const f of found.sort()) out.push(f);
     }
   }
+} else if (what === "names") {
+  // rules stored with ids, shown with names (SPEC-hypha.md 7.1): each rule
+  // shown with names, and stored again from what is shown
+  for (const r of c.rules.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    const shown = Lab.hypha.toNames(r.text, c.nodes);
+    const stored = Lab.hypha.toIds(shown, c.nodes);
+    out.push("RULE " + r.id + " same=" + (stored.text === r.text ? 1 : 0) + " ambiguous:" + stored.ambiguous.map((a) => " " + a).join(""));
+    out.push(shown);
+    out.push(stored.text);
+  }
 } else {
-  console.log("node tools/dump.js check|scope|scope-goal|one <candidate.json>");
+  console.log("node tools/dump.js check|scope|scope-goal|one|names <candidate.json>");
   process.exit(1);
 }
 console.log(out.join("\n"));
