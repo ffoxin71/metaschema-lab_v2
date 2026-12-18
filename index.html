@@ -124,9 +124,11 @@
 
       <div class="scroll tab-pane" id="tab-rules">
         <p class="hint">Rules are written in Hypha (see the Hypha tab). A rule can
-          derive facts and report errors and warnings. Rules run again while you type, as Mycelium's rule checker:
-          element by element, the general rules (linked to <code>general_rules</code>) and the rules in the
-          element's scope (see the scope tab), with <code>Self</code> = that element. Rules cannot be switched off.
+          derive facts and report errors and warnings. Rules run again while you type, as Mycelium's rule checker
+          (check all): every rule is evaluated once over the whole graph, and each constraint applies to the
+          elements whose scope holds its rule (see the scope tab), with <code>Self</code> = that element; the
+          general rules (linked to <code>general_rules</code>) apply to every element. Rules cannot be switched off.
+          A rule is stored with ids and shown with names: renaming a node changes no rule.
           The id at the left of a rule selects it.</p>
         <div class="rules-bar">
           <h3>rules</h3>

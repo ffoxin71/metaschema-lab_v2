@@ -369,3 +369,7 @@ button.check-one { font-size: 12px; padding: 2px 8px; }
 .rule.flash { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow 0.3s; }
 .sel-title a.to-card { color: var(--accent); text-decoration: none; font-weight: 600; }
 .sel-title a.to-card:hover { text-decoration: underline; }
+
+/* A name that several nodes have: which one is meant? (js/rules.js, askHtml) */
+.ask-line { margin: 4px 0; font-size: 12px; color: var(--err, #b3261e); }
+.ask-line .pick { margin: 2px 4px 2px 0; font-size: 11px; cursor: pointer; }

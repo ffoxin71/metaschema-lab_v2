@@ -9,6 +9,14 @@
 //
 // Typing into a rule never redraws the editor (the cursor would jump). Only
 // the small result area under each rule is replaced when the rules have run.
+//
+// A rule is stored with ids and shown with names (SPEC-hypha.md 7.1): the
+// editor shows each #id of a node as its string (Lab.hypha.toNames), and what
+// is typed is stored with each node's name as its #id (Lab.hypha.toIds). After
+// the nodes changed (a rename, say), the editors that are not being typed in
+// show the rules again with the current names (refreshTexts). A name that
+// several nodes have is asked about under the rule: which one is meant? A
+// click on one stores its #id there (askHtml, onClick).
 (function (Lab) {
   "use strict";
 
@@ -133,12 +141,58 @@
       "</div>" +
       '<div class="rule-body">' +
       '<textarea class="text" spellcheck="false" wrap="off" placeholder="' + esc(PLACEHOLDER) + '">\n' +
-      esc(rule.text) + "</textarea>" +
+      esc(shown(rule.text)) + "</textarea>" +
+      '<div class="ask">' + askHtml(rule) + "</div>" +
       '<div class="result"></div>' +
       '<div class="rule-actions"><button class="dup">Duplicate</button>' +
       '<button class="del">Delete</button></div>' +
       "</div></div>"
     );
+  }
+
+  function shown(text) {
+    return Lab.hypha.toNames(text, app.state.c.nodes);
+  }
+
+  // For each name in the rule that several nodes have: which one is meant?
+  // Each node is offered with its short id and its first links.
+  function askHtml(rule) {
+    const c = app.state.c;
+    const names = Lab.hypha.toIds(rule.text, c.nodes).ambiguous;
+    if (!names.length) return "";
+    const idx = M.index(c);
+    return names.map(function (name) {
+      const options = c.nodes.filter((n) => n.string === name).map(function (n) {
+        const links = c.links.filter((l) => l.element1 === n.id).slice(0, 2)
+          .map((l) => M.label(idx, l.descriptor) + " " + M.label(idx, l.element2));
+        return '<button class="pick" data-name="' + esc(name) + '" data-id="' + esc(n.id) + '" title="' + esc(n.id) + '">' +
+          esc(M.shortId(n.id)) + (links.length ? " · " + esc(short(links.join(", "), 60)) : "") + "</button>";
+      });
+      return '<p class="ask-line">Several nodes are called <code>' + esc(name) + "</code>: which one is meant? " +
+        options.join(" ") + "</p>";
+    }).join("");
+  }
+
+  function showAsk(el, rule) {
+    const ask = el.querySelector(".ask");
+    if (ask) ask.innerHTML = askHtml(rule);
+  }
+
+  // Show every rule with the current names of its nodes, except the one being
+  // typed in. Called after the nodes or links changed.
+  function refreshTexts() {
+    const c = app.state.c;
+    for (const t of listEl.querySelectorAll("textarea.text")) {
+      if (t === document.activeElement) continue;
+      const rule = c.rules[Number(t.closest(".rule").dataset.i)];
+      if (!rule) continue;
+      const v = shown(rule.text);
+      if (t.value !== v) {
+        t.value = v;
+        autosize(t, 3);
+      }
+      showAsk(t.closest(".rule"), rule);
+    }
   }
 
   function showQuery() {
@@ -305,8 +359,9 @@
     const r = ruleOf(e.target);
     if (!r) return;
     if (e.target.classList.contains("text")) {
-      r.rule.text = e.target.value;
+      r.rule.text = Lab.hypha.toIds(e.target.value, app.state.c.nodes).text;
       autosize(e.target, 3);
+      showAsk(r.el, r.rule);
       app.rulesEdited();
     } else if (e.target.classList.contains("name")) {
       r.rule.name = e.target.value;
@@ -319,7 +374,16 @@
     if (!r) return;
     const cls = e.target.classList;
     const rules = app.state.c.rules;
-    if (cls.contains("toggle")) {
+    if (cls.contains("pick")) {
+      // the node meant by a name that several nodes have: store its #id
+      const chosen = {};
+      chosen[e.target.dataset.name] = e.target.dataset.id;
+      r.rule.text = Lab.hypha.toIds(r.rule.text, app.state.c.nodes, chosen).text;
+      const t = r.el.querySelector("textarea.text");
+      t.value = shown(r.rule.text);
+      showAsk(r.el, r.rule);
+      app.rulesEdited();
+    } else if (cls.contains("toggle")) {
       const open = !r.el.classList.contains("open");
       r.rule._open = open;
       r.el.classList.toggle("open", open);
@@ -336,5 +400,5 @@
     }
   }
 
-  Lab.rules = { init, render, showResults, highlight, reportHtml, reveal, openTab };
+  Lab.rules = { init, render, refreshTexts, showResults, highlight, reportHtml, reveal, openTab };
 })((globalThis.Lab = globalThis.Lab || {}));

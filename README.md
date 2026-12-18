@@ -90,6 +90,20 @@ rule; in another rule it is a mistake (17 December). In the scope tab,
 the query tab. Click a name after "derives" to see its facts. Rules only
 report; they never change the data.
 
+**Rules are stored with ids, shown with names** (FF, 16 December; built 18
+December; Mycelium's `docs/SPEC-hypha.md` 7.1). A rule's text, as the file
+holds it, names every node by `#id`; its card shows each such `#id` as the
+node's current string, and what you type is stored with each name that
+exactly one node has turned into its `#id`. So renaming a node breaks no
+rule, and the cards show the new name at once. For a name that several
+nodes have, the card asks which one is meant, with a button for each (its
+short id and its first links); a click stores that node's `#id`. Until then
+the name stays a name, and the checker reports it with the ids to choose
+from. A string that several nodes share is shown as `#id`. Variables, keywords, the
+built-ins, texts in quotes and comments are never touched. Hypha still reads
+names, so an older file still runs; `node tools/ids-in-rules.js <file>…`
+stores its rules with ids as the card would.
+
 Rules are never written in SQL. SQL may later be a translation of the rule
 language, so that a database does the work, but the rules themselves, and
 everything stored about them, are in Hypha.
@@ -422,9 +436,10 @@ The tools for this (Node.js; nothing to install but for the page check):
 | --- | --- |
 | `node tools/cases.js write <folder>` | writes 38 test cases as candidate files: 23 on the document example (`d00.json` …: one mistake, or one allowed case, each) and 15 on the dog example (`g00.json` …) |
 | `node tools/cases.js reports` | prints what the checker reports for each case; run it before and after a change and compare the two outputs (`diff`) |
+| `node tools/ids-in-rules.js <candidate.json>…` | stores the rules of candidate files with ids, as the rule card does (18 December) |
 | `node tools/grow.js <n> <out.json>` | a large example: the document example with n more papers (n = 1000: 10,142 elements), to measure speed |
 | `node tools/compare.js <candidate.json>…` | inside the lab: goal-directed against bottom-up (scope, read rounds, derived facts of every element; every report; nine queries) and check all against element by element; prints each difference |
-| `node tools/dump.js check\|scope\|scope-goal\|one <candidate.json>` | the lab's side of the comparison with Mycelium, which runs it (Mycelium's `tools/parity.sh`) |
+| `node tools/dump.js check\|scope\|scope-goal\|one\|names <candidate.json>` | the lab's side of the comparison with Mycelium, which runs it (Mycelium's `tools/parity.sh`) |
 | `node tools/pagecheck.js <candidate.json>… [--shots <folder>]` | opens the page in a headless Chrome, opens each candidate, prints the status line, the reports shown and any error of the page; needs `puppeteer-core` and a Chrome (`CHROME=…`) |
 
 A full round, as on 17 December:

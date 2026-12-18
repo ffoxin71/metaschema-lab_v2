@@ -94,6 +94,7 @@
     }
     Lab.graph.sync();
     Lab.selection.render();
+    Lab.rules.refreshTexts();
     evaluate();
     persistSoon();
   }
