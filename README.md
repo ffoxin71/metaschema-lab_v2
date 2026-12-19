@@ -315,7 +315,7 @@ and Safari cannot do that; there `Save` downloads the file.
 | --- | --- |
 | `2026-12-12_floor_with_example.json` | the floor (`SPEC-metaschema.md` 1.8) with a document example; also the example of the `New…` menu and of the first start |
 | `2026-12-12_floor_dogs.json` | the same floor with a species, breed, dog example (classes of classes) |
-| `2026-12-18_floor_files_module.json` | the same floor with the graph side of the files module (proposal; Mycelium's `SPEC-modules.md` 6.1): its binding rule, marked by `instance_of` `files binding`, and an example with three files |
+| `2026-12-19_floor_files_module.json` | the same floor with the graph side of the files module (proposal; Mycelium's `SPEC-modules.md` 6.1): its binding rule, marked by `instance_of` `files binding`, one class per kind of file (`pdf file`, `markdown file`), and an example with three files |
 | `blank.json` | the blank candidate of the `New…` menu: the three scope nodes and the two structure rules |
 
 `candidates/old/` keeps the earlier ones, for reference and for the tests of
